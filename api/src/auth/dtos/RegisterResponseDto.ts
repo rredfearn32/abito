@@ -3,9 +3,12 @@ import { IsEmail } from 'class-validator';
 
 export default class RegisterResponseDto {
   @ApiProperty()
-  id: number;
+  sub: number;
 
   @ApiProperty()
   @IsEmail()
   username: string;
+
+  @ApiProperty()
+  access_token: string;
 }
