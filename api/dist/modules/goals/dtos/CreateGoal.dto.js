@@ -9,15 +9,32 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateGoalDto = void 0;
+exports.CreateGoalResponseDto = exports.CreateGoalRequestDto = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
-class CreateGoalDto {
+const class_transformer_1 = require("class-transformer");
+class CreateGoalRequestDto {
 }
-exports.CreateGoalDto = CreateGoalDto;
+exports.CreateGoalRequestDto = CreateGoalRequestDto;
 __decorate([
     (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
-], CreateGoalDto.prototype, "title", void 0);
+], CreateGoalRequestDto.prototype, "title", void 0);
+class CreateGoalResponseDto {
+}
+exports.CreateGoalResponseDto = CreateGoalResponseDto;
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    __metadata("design:type", Number)
+], CreateGoalResponseDto.prototype, "id", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateGoalResponseDto.prototype, "title", void 0);
+__decorate([
+    (0, class_transformer_1.Exclude)(),
+    __metadata("design:type", Number)
+], CreateGoalResponseDto.prototype, "userId", void 0);
 //# sourceMappingURL=CreateGoal.dto.js.map
