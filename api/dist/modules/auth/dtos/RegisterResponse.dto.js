@@ -17,12 +17,12 @@ exports.default = RegisterResponseDto;
 __decorate([
     (0, swagger_1.ApiProperty)(),
     __metadata("design:type", Number)
-], RegisterResponseDto.prototype, "sub", void 0);
+], RegisterResponseDto.prototype, "userId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsEmail)(),
     __metadata("design:type", String)
-], RegisterResponseDto.prototype, "username", void 0);
+], RegisterResponseDto.prototype, "userName", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
