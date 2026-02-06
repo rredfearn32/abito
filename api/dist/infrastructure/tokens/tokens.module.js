@@ -8,7 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TokensModule = void 0;
 const common_1 = require("@nestjs/common");
-const prisma_service_1 = require("../prisma/prisma.service");
+const prisma_module_1 = require("../prisma/prisma.module");
 const refresh_tokens_repository_client_1 = require("./repositories/refresh-tokens.repository-client");
 const tokens_service_1 = require("./tokens.service");
 const jwt_1 = require("@nestjs/jwt");
@@ -17,12 +17,8 @@ let TokensModule = class TokensModule {
 exports.TokensModule = TokensModule;
 exports.TokensModule = TokensModule = __decorate([
     (0, common_1.Module)({
-        providers: [
-            refresh_tokens_repository_client_1.RefreshTokensRepositoryClient,
-            tokens_service_1.TokensService,
-            jwt_1.JwtService,
-            prisma_service_1.PrismaService,
-        ],
+        imports: [prisma_module_1.PrismaModule],
+        providers: [refresh_tokens_repository_client_1.RefreshTokensRepositoryClient, tokens_service_1.TokensService, jwt_1.JwtService],
         exports: [tokens_service_1.TokensService],
     })
 ], TokensModule);
