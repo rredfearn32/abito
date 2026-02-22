@@ -26,10 +26,6 @@ class GoalsListViewModel @Inject constructor(
     var uiState by mutableStateOf(GoalsListUiState())
         private set
 
-    init {
-        refresh()
-    }
-
     fun refresh() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true, error = null)
