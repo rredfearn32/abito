@@ -18,7 +18,7 @@ fun getTimeElapsedSinceStreakStart(streakStart: Instant): ElapsedTime {
     val duration = Duration.between(streakStart, Instant.now())
     return ElapsedTime(
         days = duration.toDays(),
-        hours = duration.toHours(),
+        hours = duration.toHours() % 24,
         minutes = duration.toMinutes() % 60,
         seconds = duration.seconds % 60
     )

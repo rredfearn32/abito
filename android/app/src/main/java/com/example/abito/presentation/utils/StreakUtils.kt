@@ -7,7 +7,7 @@ fun getRelevantTimeElapsedSinceStreakStart(activeStreak: Streak?): String {
     if (activeStreak == null) {
         return "No active streak"
     }
-    
+
     val timeElapsed = getTimeElapsedSinceStreakStart(activeStreak.createdAt)
 
     // $D $H $M $S
@@ -18,7 +18,7 @@ fun getRelevantTimeElapsedSinceStreakStart(activeStreak: Streak?): String {
     }
 
     if (timeElapsed.hours > 0) {
-        timeDisplayComponents.add("${timeElapsed.days}H")
+        timeDisplayComponents.add("${timeElapsed.hours}H")
     }
 
     if (timeElapsed.minutes > 0) {
