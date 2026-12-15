@@ -559,7 +559,7 @@
       }
     },
     "/cron/expire-start-streaks": {
-      "post": {
+      "get": {
         "operationId": "CronController_expireStreaks",
         "parameters": [],
         "responses": {
@@ -761,6 +761,7 @@
           },
           "activeStreak": {
             "nullable": true,
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Streak"
