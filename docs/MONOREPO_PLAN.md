@@ -71,7 +71,7 @@ Note: the local folder `/home/robbie/Projects/abito` is the parent folder, **not
 - [x] Phase 2: Merge into the monorepo and push
 - [x] Phase 3: Check the new repo (see Log for findings; fixes in Phase 3b)
 - [x] Phase 3b: Post-migration fixes
-- [ ] Phase 4: Reconnect Vercel, retire old repos, swap local folders
+- [x] Phase 4: Reconnect Vercel, retire old repos, swap local folders
 - [ ] Phase 5: GitHub labels, Project board and CI
 - [ ] Phase 6: Generated Kotlin client (separate feature branch)
 
@@ -344,3 +344,12 @@ _Record what happened in each phase here: dates, surprises, anything that differ
 - 2026-12-15: Phase 4 step 4 done. The owner found no Vercel deployment at all for the android-only `4a54643` (none built, none listed), so the API wasn't rebuilt for a non-API change.
 - 2026-12-15: Phase 4 step 5: the owner archived both old repos, but **without** the "Moved to" README. Both `main` branches are still at their pre-migration commits (`190dfb9`, `8de5f4a`).
 - 2026-12-15: Phase 4 step 6: cloned the new repo to `~/Projects/abito-new` and copied in `api/.env`, `api/.vercel/` and `android/local.properties` (all gitignored). From now on, this copy in `docs/MONOREPO_PLAN.md` is the plan to update.
+- 2026-12-15: Plan committed and pushed (`572db5e`). The owner did the folder swap: `~/Projects/abito` is now the clone of the new repo. `~/abito-migration/` still exists, waiting for the owner's go-ahead to delete it.
+  - Android Studio added a `$PROJECT_DIR$/..` Git mapping to `android/.idea/vcs.xml` (uncommitted), because the git root is now the parent folder.
+- 2026-12-15: Phase 5 prep on branch `infra/ci`. `gh` is now installed and logged in.
+  - `npm run lint -- --no-fix` works: eslint lets the later `--no-fix` win, and no files changed.
+  - `just openapi` needs **no database**. It succeeded with `.env` moved aside, placeholder env vars, and `DATABASE_URL` pointing at a closed port.
+  - **The committed `api/openapi.json` was stale.** `/cron/expire-start-streaks` is `GET` in the code but `post` in the spec, and `activeStreak` was missing `"type": "object"`. It was regenerated in its own commit (`8517c52`) so the CI spec check passes.
+  - Workflows committed as `66e6b2e`.
+- 2026-12-15: With the owner's go-ahead, deleted `~/abito-migration/`. Phase 4 is complete.
+- 2026-12-15: The owner created the "Abito" Project board and linked it to the repo. Projects can't group by labels (Labels holds several values), so grouping by `area:*` as planned isn't possible. The alternative is a single-select `Area` field.
