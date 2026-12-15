@@ -1,0 +1,44 @@
+name: API
+
+on:
+  pull_request:
+    paths: ['api/**', '.github/workflows/api.yml']
+  push:
+    branches: [main]
+    paths: ['api/**', '.github/workflows/api.yml']
+
+defaults:
+  run:
+    working-directory: api
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders matching api/.env.example; no database is needed
+      DATABASE_URL: postgresql://x:x@localhost:5432/x
+      JWT_ACCESS_SECRET: ci-placeholder
+      JWT_REFRESH_SECRET: ci-placeholder
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: api/.node-version
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint -- --no-fix
+      - run: npm test
+      - run: npm run build
+
+      - name: Check openapi.json matches the code
+        run: |
+          npm run export:openapi
+          git diff --exit-code openapi.json || {
+            echo "::error file=api/openapi.json::openapi.json is out of date. Run 'just openapi' and commit the result."
+            exit 1
+          }
