@@ -6,7 +6,7 @@
 - `web/`: planned Next.js app (not created yet)
 
 Each project has its own agent instructions, which take priority within that folder:
-- `api/CLAUDE.MD` (uppercase extension) and `api/AGENTS.md`
+- `api/CLAUDE.md` and `api/AGENTS.md`
 - `android/CLAUDE.md`
 
 ## Commands (run from the repo root)
