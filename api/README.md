@@ -7,3 +7,5 @@ persistently following good habits, or refraining from bad habits they want to b
 
 This project is the main backend API for the project. This API currently serves an Android Kotlin application, and soon
 a web application.
+
+This API lives in the [Abito monorepo](../README.md); see the root README for local setup and `just` commands.
