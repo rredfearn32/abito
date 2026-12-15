@@ -72,7 +72,7 @@ Note: the local folder `/home/robbie/Projects/abito` is the parent folder, **not
 - [x] Phase 3: Check the new repo (see Log for findings; fixes in Phase 3b)
 - [x] Phase 3b: Post-migration fixes
 - [x] Phase 4: Reconnect Vercel, retire old repos, swap local folders
-- [ ] Phase 5: GitHub labels, Project board and CI
+- [x] Phase 5: GitHub labels, Project board and CI
 - [ ] Phase 6: Generated Kotlin client (separate feature branch)
 
 ---
@@ -353,3 +353,11 @@ _Record what happened in each phase here: dates, surprises, anything that differ
   - Workflows committed as `66e6b2e`.
 - 2026-12-15: With the owner's go-ahead, deleted `~/abito-migration/`. Phase 4 is complete.
 - 2026-12-15: The owner created the "Abito" Project board and linked it to the repo. Projects can't group by labels (Labels holds several values), so grouping by `area:*` as planned isn't possible. The alternative is a single-select `Area` field.
+- 2026-12-15: Phase 5 done.
+  - Labels: the 7 `area:*` and `type:*` labels were created, and the GitHub defaults were deleted except `duplicate` and `wontfix`.
+  - PR #1 (`infra/ci`): both workflows passed. The owner rebased it onto `main`.
+  - Path-filter check: draft PR #2 (only `api/` changed) ran only the API workflow, and Vercel built a preview. Draft PR #3 (only `android/` changed) ran only the Android workflow, and Vercel skipped the build. Both PRs were closed and their branches deleted.
+  - **Ignored Build Step limitation:** `git diff --quiet HEAD^ HEAD -- .` only checks the latest commit. On PR #1, Vercel skipped the preview even though the branch changed `api/openapi.json`, because the last commit only touched `docs/`. Production deploys from `main` aren't affected. A more robust alternative is being discussed with the owner.
+- 2026-12-15: **Project board organisation is deferred to an unspecified later date, by the owner's decision.** The board exists and is linked to the repo, but it isn't organised by area. Grouping by `area:*` labels isn't possible. Options to pick from later:
+  - An account-level **Issue field** "Area" (Settings → Planning → Issue fields) with type Multi Select. It's unknown whether boards can group by it. If used, it overlaps with the `area:*` labels, so keep only one of the two.
+  - One board view per area, filtered by label (e.g. `label:area:api`).
