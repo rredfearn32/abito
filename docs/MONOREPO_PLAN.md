@@ -73,7 +73,7 @@ Note: the local folder `/home/robbie/Projects/abito` is the parent folder, **not
 - [x] Phase 3b: Post-migration fixes
 - [x] Phase 4: Reconnect Vercel, retire old repos, swap local folders
 - [x] Phase 5: GitHub labels, Project board and CI
-- [ ] Phase 6: Generated Kotlin client (separate feature branch)
+- [x] Phase 6: Generated Kotlin client (separate feature branch)
 
 ---
 
@@ -376,3 +376,8 @@ _Record what happened in each phase here: dates, surprises, anything that differ
   - Android: openapi-generator 7.14.0 is set up. Only the APIs, the models and `CollectionFormats.kt` are generated, with `dateLibrary=string`. AGP 9 rejects a provider as a source directory, so the resolved `File` is passed instead.
   - The generated Retrofit methods return `Response<T>`. `bodyOrThrow()` in `data/remote/RemoteMappers.kt` keeps the old error handling.
   - Owner decisions: `TokenAuthenticator` now returns `null` when a refresh fails, so the 401 reaches the caller instead of an exception being thrown. `NetworkModule` (in `di/`) may import generated types. `android/CLAUDE.md` was updated, and `android/docs/openapi.json` was deleted.
+- 2026-12-21: Phase 6 step 5 done. The owner added a **`preview` build type**, which wasn't in the original plan: debuggable and debug-signed, with app ID `com.example.abito.preview`, using `https://api.abito.dev`. It's for installing on their phone, via `just android-install-preview`.
+  - `debug` uses `abito.apiBaseUrl` from `local.properties`, defaulting to `http://10.0.2.2:3000`. `release` uses production.
+  - Cleartext traffic is allowed only in `debug`, and only to `10.0.2.2` and `localhost`. The merged manifests confirm that `preview` and `release` have no `networkSecurityConfig`.
+- 2026-12-21: Preview builds show the launcher name "Abito Preview" (`android/app/src/preview/res/values/strings.xml`).
+- 2026-12-21: **Phase 6 done.** The owner confirmed the app works on the local emulator (`debug`, using the local API) and on their phone (`preview`, using `https://api.abito.dev`). All phases are now complete.
