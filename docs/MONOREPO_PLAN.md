@@ -366,3 +366,8 @@ _Record what happened in each phase here: dates, surprises, anything that differ
   - The first attempt put the key at the top level of the file, outside `compilerOptions`. TypeScript silently ignored it, and the stale file kept coming back.
   - The owner deleted the leftover `api/tsconfig.build.tsbuildinfo` and confirmed that `just dev` works on repeated runs.
   - `api/AGENTS.md` was corrected: `start:dev` was described as using ts-node and never touching `dist/`. A note on `tsBuildInfoFile` was also added.
+- 2026-12-21: **Ignored Build Step limitation: closed, not fixed, by the owner's decision.**
+  - The 2026-12-15 entry says production deploys from `main` aren't affected. That holds only for merge commits and squash merges. A rebase merge, or a direct push of several commits, is also skipped when the last commit doesn't touch `api/`.
+  - The behaviour and the workaround (merge or squash API PRs, redeploy manually if a deploy is skipped) are documented under "Deployment" in `api/README.md`.
+  - A possible future fix is to diff against `$VERCEL_GIT_PREVIOUS_SHA` instead of `HEAD^`. Check it against Vercel's docs first.
+- 2026-12-21: **Project board organisation: closed by the owner's decision.** It's not a concern, so the board stays as it is: it exists and is linked to the repo, with no grouping by area. Issues are categorised with the `area:*` and `type:*` labels only. The options in the 2026-12-15 entry are kept for reference.
