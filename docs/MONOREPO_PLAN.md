@@ -371,3 +371,8 @@ _Record what happened in each phase here: dates, surprises, anything that differ
   - The behaviour and the workaround (merge or squash API PRs, redeploy manually if a deploy is skipped) are documented under "Deployment" in `api/README.md`.
   - A possible future fix is to diff against `$VERCEL_GIT_PREVIOUS_SHA` instead of `HEAD^`. Check it against Vercel's docs first.
 - 2026-12-21: **Project board organisation: closed by the owner's decision.** It's not a concern, so the board stays as it is: it exists and is linked to the repo, with no grouping by area. Issues are categorised with the `area:*` and `type:*` labels only. The options in the 2026-12-15 entry are kept for reference.
+- 2026-12-21: **Phase 6 started** on `android/feat/generated-client`. Steps 1–4 are done.
+  - API commits: `2963183` completes the spec. It types `activeStreak` and the streak update/end responses, adds a shared `GoalType` enum, and uses method names as operationIds. `c073b2a` marks streak `updatedAt` as nullable, matching Prisma.
+  - Android: openapi-generator 7.14.0 is set up. Only the APIs, the models and `CollectionFormats.kt` are generated, with `dateLibrary=string`. AGP 9 rejects a provider as a source directory, so the resolved `File` is passed instead.
+  - The generated Retrofit methods return `Response<T>`. `bodyOrThrow()` in `data/remote/RemoteMappers.kt` keeps the old error handling.
+  - Owner decisions: `TokenAuthenticator` now returns `null` when a refresh fails, so the 401 reaches the caller instead of an exception being thrown. `NetworkModule` (in `di/`) may import generated types. `android/CLAUDE.md` was updated, and `android/docs/openapi.json` was deleted.

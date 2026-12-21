@@ -2,7 +2,8 @@ package com.example.abito.di
 
 import com.example.abito.data.network.AuthInterceptor
 import com.example.abito.data.network.TokenAuthenticator
-import com.example.abito.data.remote.AbitoApi
+import com.example.abito.data.remote.generated.api.AuthApi
+import com.example.abito.data.remote.generated.api.GoalsApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -46,7 +47,12 @@ object NetworkModule {
             .build()
     }
 
+    // API interfaces generated from api/openapi.json, created from the Retrofit instance above.
     @Provides
     @Singleton
-    fun provideAbitoApi(retrofit: Retrofit): AbitoApi = retrofit.create(AbitoApi::class.java)
+    fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGoalsApi(retrofit: Retrofit): GoalsApi = retrofit.create(GoalsApi::class.java)
 }
