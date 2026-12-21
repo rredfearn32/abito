@@ -32,6 +32,8 @@ export async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config, {
     include: [AuthModule, GoalsModule, UsersModule, CronModule],
+    operationIdFactory: (_controllerKey: string, methodKey: string) =>
+      methodKey,
   });
 
   // Use static assets URL

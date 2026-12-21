@@ -33,6 +33,7 @@ import { UserExistsGuard } from '../../guards/userexists.guard';
 import { GoalExistsGuard } from '../../guards/goalexists.guard';
 import { GetAllGoalsResponseDto } from './dtos/GetAllGoalsResponse.dto';
 import { plainToInstance } from 'class-transformer';
+import { Streak } from './types/Streak';
 
 @ApiTags('Goals')
 @ApiBearerAuth()
@@ -146,7 +147,7 @@ export class GoalsController {
   @ApiOperation({ summary: 'Record a check-in on a streak for a START goal' })
   @ApiParam({ name: 'goalId', description: 'Numeric ID of the goal' })
   @ApiParam({ name: 'streakId', description: 'Numeric ID of the streak' })
-  @ApiOkResponse({ description: 'Updated streak' })
+  @ApiOkResponse({ type: Streak, description: 'Updated streak' })
   @ApiBadRequestResponse({
     description:
       'Invalid ID format, or streak cannot be updated (not in progress / wrong type)',
@@ -165,7 +166,7 @@ export class GoalsController {
   @ApiOperation({ summary: 'End an in-progress streak' })
   @ApiParam({ name: 'goalId', description: 'Numeric ID of the goal' })
   @ApiParam({ name: 'streakId', description: 'Numeric ID of the streak' })
-  @ApiOkResponse({ description: 'Ended streak' })
+  @ApiOkResponse({ type: Streak, description: 'Ended streak' })
   @ApiBadRequestResponse({
     description:
       'Invalid ID format, or streak cannot be ended (not in progress / wrong type)',

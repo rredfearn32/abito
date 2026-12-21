@@ -26,6 +26,8 @@ async function exportOpenApi() {
 
   const document = SwaggerModule.createDocument(app, config, {
     include: [AuthModule, GoalsModule, UsersModule, CronModule],
+    operationIdFactory: (_controllerKey: string, methodKey: string) =>
+      methodKey,
   });
 
   const outputPath = path.resolve(process.cwd(), 'openapi.json');
