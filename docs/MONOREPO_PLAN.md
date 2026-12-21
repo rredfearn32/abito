@@ -361,3 +361,8 @@ _Record what happened in each phase here: dates, surprises, anything that differ
 - 2026-12-15: **Project board organisation is deferred to an unspecified later date, by the owner's decision.** The board exists and is linked to the repo, but it isn't organised by area. Grouping by `area:*` labels isn't possible. Options to pick from later:
   - An account-level **Issue field** "Area" (Settings → Planning → Issue fields) with type Multi Select. It's unknown whether boards can group by it. If used, it overlaps with the `area:*` labels, so keep only one of the two.
   - One board view per area, filtered by label (e.g. `label:area:api`).
+- 2026-12-21: **Fixed the `just dev` second-run bug** (the missing `dist/main` noted on 2026-12-15).
+  - The fix sets `compilerOptions.tsBuildInfoFile` to `./dist/tsconfig.build.tsbuildinfo` in `api/tsconfig.build.json`. The Nest CLI's `deleteOutDir` now removes the build record along with `dist/`.
+  - The first attempt put the key at the top level of the file, outside `compilerOptions`. TypeScript silently ignored it, and the stale file kept coming back.
+  - The owner deleted the leftover `api/tsconfig.build.tsbuildinfo` and confirmed that `just dev` works on repeated runs.
+  - `api/AGENTS.md` was corrected: `start:dev` was described as using ts-node and never touching `dist/`. A note on `tsBuildInfoFile` was also added.

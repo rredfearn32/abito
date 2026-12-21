@@ -6,7 +6,7 @@ development uses Docker for the database.
 ## Common commands
 
 ```bash
-npm run start:dev       # Start with Docker + hot reload (ts-node, never touches dist/)
+npm run start:dev       # Start Docker (Postgres) + nest start --watch (compiles to dist/, runs dist/main)
 npm run build           # Compile to dist/ + copy swagger assets
 npm run start:prod      # Run compiled output: node dist/main
 npm run prisma:migrate  # Run a new migration: npm run prisma:migrate -- <name>
@@ -93,6 +93,9 @@ Domain-specific error enums live in `src/messages/`:
 ### TypeScript compilation
 
 - `tsconfig.build.json` sets `rootDir: "./src"` — compiled output goes to `dist/` (not `dist/src/`)
+- `tsconfig.build.json` sets `compilerOptions.tsBuildInfoFile` to `./dist/tsconfig.build.tsbuildinfo`, so the
+  incremental build record is deleted along with `dist/` (`deleteOutDir: true`). Don't move it out of `dist/`: a stale
+  record makes `tsc` skip emitting, and the app fails with `Cannot find module .../dist/main`
 - `scripts/` is excluded from the build tsconfig — it runs via `ts-node` directly
 - Import paths: relative only (no `src/` absolute paths — `baseUrl` is not supported at runtime in compiled output)
 
