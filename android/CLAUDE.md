@@ -44,9 +44,15 @@ My goal is to build lasting understanding so I can avoid and resolve similar err
 
 ## API Reference
 
-The backend API spec is at `docs/openapi.json`. Always read this file before working on anything in
-the data layer — DTOs, repository methods, API interface, and field names must all match the spec
-exactly.
+The backend API spec is `../api/openapi.json` (owned by the API in this monorepo). The Retrofit
+client is **generated from it on every build** by the openapi-generator Gradle plugin
+(`openApiGenerate` in `app/build.gradle.kts`, run before `preBuild`) into
+`app/build/generated/openapi/`, package `com.example.abito.data.remote.generated`. Generated code is
+not committed and must not be edited.
+
+- To change an endpoint or DTO, change the API, run `just openapi` from the repo root, then rebuild.
+- If a generated type is wrong or untyped, fix the Swagger decorators in `api/`, not the Android code.
+- Read the spec (or the generated code) before working on the data layer.
 
 ## Build Commands
 
@@ -82,16 +88,19 @@ The core of the app. No Android dependencies.
 
 Implements domain interfaces. All network and storage concerns live here.
 
-- `remote/` — Retrofit `AbitoApi` interface and DTOs. Each DTO has a `toDomain()` extension function
-  for mapping to domain models.
-- `repository/AbitoRepositoryImpl.kt` — Implements `AbitoRepository` using `AbitoApi`. Wraps calls
-  in try/catch and returns `Resource`.
+- `remote/RemoteMappers.kt` — `toDomain()` / `toDto()` extension functions converting the generated
+  models (`data.remote.generated.model`) to and from domain models, plus `Response<T>.bodyOrThrow()`.
+  The generated Retrofit methods return `Response<T>`; `bodyOrThrow()` returns the body or throws
+  `HttpException` for a non-2xx response.
+- `repository/AbitoRepositoryImpl.kt` — Implements `AbitoRepository` using the generated `AuthApi`
+  and `GoalsApi`. Wraps calls in try/catch and returns `Resource`.
 - `auth/TokenRepositoryImpl.kt` — Stores access/refresh tokens in SharedPreferences (
   `"auth_prefs"`).
 - `network/AuthInterceptor.kt` — Adds `Authorization: Bearer <token>` header to every request.
 - `network/TokenAuthenticator.kt` — OkHttp `Authenticator` that intercepts 401s, calls the refresh
-  endpoint, saves new tokens, and retries the original request. Uses `Lazy<AbitoApi>` injection to
-  avoid a circular dependency with `NetworkModule`.
+  endpoint, saves new tokens, and retries the original request. If the refresh fails it returns
+  `null`, so the original 401 reaches the caller. Uses `Lazy<AuthApi>` injection to avoid a circular
+  dependency with `NetworkModule`.
 
 ### Presentation Layer (`presentation/`)
 
@@ -109,7 +118,9 @@ Single-activity architecture. `MainActivity` hosts one `NavHost`.
 All modules are `SingletonComponent`-scoped.
 
 - `NetworkModule` — Builds `OkHttpClient` (with `AuthInterceptor` + `TokenAuthenticator`) and
-  `Retrofit`. Base URL: `https://api.abito.dev`.
+  `Retrofit`, and provides the generated `AuthApi` and `GoalsApi` via `retrofit.create(...)`. The
+  generator's own `ApiClient` is not generated or used. Base URL: `https://api.abito.dev`.
+  This is the only place outside `data/` allowed to reference generated types.
 - `RepositoryModule` — `@Binds` `AbitoRepositoryImpl` → `AbitoRepository`.
 - `AuthModule` — Provides `TokenRepository` binding and `LoginUseCase`.
 
@@ -117,8 +128,9 @@ All modules are `SingletonComponent`-scoped.
 
 - **Resource pattern**: All repository methods return `Resource<T>`. ViewModels switch on `Success`/
   `Error` to update UI state.
-- **DTO mapping**: Network DTOs live in `data/remote/` and are never passed to the domain or
-  presentation layers. Convert with `toDomain()` before returning from a repository.
+- **DTO mapping**: Generated network models are never passed to the domain or presentation
+  layers. Convert with `toDomain()` (in `data/remote/RemoteMappers.kt`) before returning from a
+  repository.
 - **Navigation**: Screens navigate via lambda callbacks passed down from `AppNavigation`. Use
   `popUpTo(..., inclusive = true)` when clearing the back stack on auth transitions.
 - **Lifecycle-aware refresh**: `GoalsListScreen` calls `viewModel.refresh()` using

@@ -1,13 +1,13 @@
 package com.example.abito.data.repository
 
-import com.example.abito.data.remote.AbitoApi
-import com.example.abito.data.remote.auth.LoginRequestDto
-import com.example.abito.data.remote.auth.RegisterRequestDto
-import com.example.abito.data.remote.auth.toDomain
-import com.example.abito.data.remote.goal.CreateGoalRequestDto
-import com.example.abito.data.remote.goal.GetAllGoalsResponseDto
-import com.example.abito.data.remote.goal.toDomain
-import com.example.abito.data.remote.streak.toDomain
+import com.example.abito.data.remote.bodyOrThrow
+import com.example.abito.data.remote.generated.api.AuthApi
+import com.example.abito.data.remote.generated.api.GoalsApi
+import com.example.abito.data.remote.generated.model.CreateGoalRequestDto
+import com.example.abito.data.remote.generated.model.LoginRequestDto
+import com.example.abito.data.remote.generated.model.RegisterRequestDto
+import com.example.abito.data.remote.toDomain
+import com.example.abito.data.remote.toDto
 import com.example.abito.domain.auth.AuthData
 import com.example.abito.domain.model.Goal
 import com.example.abito.domain.model.GoalId
@@ -23,18 +23,19 @@ import java.net.SocketTimeoutException
 import javax.inject.Inject
 
 class AbitoRepositoryImpl @Inject constructor(
-    private val api: AbitoApi
+    private val authApi: AuthApi,
+    private val goalsApi: GoalsApi,
 ) : AbitoRepository {
     override suspend fun register(username: String, email: String, password: String): Resource<AuthData> {
         return try {
             Resource.Success(
-                data = api.register(
+                data = authApi.register(
                     RegisterRequestDto(
                         username = username,
                         email = email,
                         password = password
                     )
-                ).toDomain()
+                ).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -45,12 +46,12 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun login(username: String, password: String): Resource<AuthData> {
         return try {
             Resource.Success(
-                data = api.login(
+                data = authApi.login(
                     LoginRequestDto(
                         username = username,
                         password = password
                     )
-                ).toDomain()
+                ).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -61,7 +62,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun getGoals(): Resource<List<Goal>> {
         return try {
             Resource.Success(
-                data = api.getGoals().map(GetAllGoalsResponseDto::toDomain)
+                data = goalsApi.getAllGoalsForUser().bodyOrThrow().map { it.toDomain() }
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -72,7 +73,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun getGoal(goalId: GoalId): Resource<Goal> {
         return try {
             Resource.Success(
-                data = api.getGoal(goalId.value).toDomain()
+                data = goalsApi.getGoalById(goalId.value).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -83,7 +84,8 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun createGoal(title: String, type: GoalType): Resource<Goal> {
         return try {
             Resource.Success(
-                data = api.createGoal(CreateGoalRequestDto(title = title, type = type.name))
+                data = goalsApi.createGoal(CreateGoalRequestDto(title = title, type = type.toDto()))
+                    .bodyOrThrow()
                     .toDomain()
             )
         } catch (e: Exception) {
@@ -95,7 +97,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun deleteGoal(goalId: GoalId): Resource<Goal> {
         return try {
             Resource.Success(
-                data = api.deleteGoal(goalId.value).toDomain()
+                data = goalsApi.deleteGoal(goalId.value).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -106,7 +108,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun createStreak(goalId: GoalId): Resource<Streak> {
         return try {
             Resource.Success(
-                data = api.createStreak(goalId.value).toDomain()
+                data = goalsApi.createStreak(goalId.value).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -117,7 +119,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun updateStartStreak(goalId: GoalId, streakId: StreakId): Resource<Streak> {
         return try {
             Resource.Success(
-                data = api.updateStartStreak(goalId.value, streakId.value).toDomain()
+                data = goalsApi.updateStreak(goalId.value, streakId.value).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()
@@ -128,7 +130,7 @@ class AbitoRepositoryImpl @Inject constructor(
     override suspend fun endStopStreak(goalId: GoalId, streakId: StreakId): Resource<Streak> {
         return try {
             Resource.Success(
-                data = api.endStopStreak(goalId.value, streakId.value).toDomain()
+                data = goalsApi.endStreak(goalId.value, streakId.value).bodyOrThrow().toDomain()
             )
         } catch (e: Exception) {
             e.printStackTrace()

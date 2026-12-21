@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.openapi.generator)
 }
 
 android {
@@ -39,7 +40,47 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDir(layout.buildDirectory.dir("generated/openapi/src/main/kotlin").get().asFile)
+        }
+    }
 }
+
+// Retrofit client generated from the API's OpenAPI spec (api/openapi.json) on every build.
+// Only the API interfaces, models and CollectionFormats are generated: Hilt provides
+// OkHttp and Retrofit (see di/NetworkModule.kt), so the generated ApiClient isn't needed.
+openApiGenerate {
+    generatorName.set("kotlin")
+    library.set("jvm-retrofit2")
+    inputSpec.set(rootProject.file("../api/openapi.json").path)
+    outputDir.set(layout.buildDirectory.dir("generated/openapi").get().asFile.path)
+    packageName.set("com.example.abito.data.remote.generated")
+    apiPackage.set("com.example.abito.data.remote.generated.api")
+    modelPackage.set("com.example.abito.data.remote.generated.model")
+    globalProperties.set(
+        mapOf(
+            "apis" to "",
+            "models" to "",
+            "supportingFiles" to "CollectionFormats.kt",
+        )
+    )
+    configOptions.set(
+        mapOf(
+            "serializationLibrary" to "gson",
+            "useCoroutines" to "true",
+            // Dates stay ISO-8601 strings; AbitoRepositoryImpl parses them into Instant.
+            "dateLibrary" to "string",
+            "enumPropertyNaming" to "UPPERCASE",
+        )
+    )
+    generateApiTests.set(false)
+    generateModelTests.set(false)
+    generateApiDocumentation.set(false)
+    generateModelDocumentation.set(false)
+}
+
+tasks.named("preBuild") { dependsOn("openApiGenerate") }
 
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-Xlint:deprecation")
