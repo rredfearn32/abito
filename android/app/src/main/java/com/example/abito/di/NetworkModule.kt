@@ -1,5 +1,6 @@
 package com.example.abito.di
 
+import com.example.abito.BuildConfig
 import com.example.abito.data.network.AuthInterceptor
 import com.example.abito.data.network.TokenAuthenticator
 import com.example.abito.data.remote.generated.api.AuthApi
@@ -41,7 +42,7 @@ object NetworkModule {
         client: OkHttpClient
     ): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://api.abito.dev")
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
