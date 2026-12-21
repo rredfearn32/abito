@@ -73,7 +73,7 @@ not committed and must not be edited.
 | Build type | API | Use |
 |---|---|---|
 | `debug` | `http://10.0.2.2:3000` (the host machine's localhost, as seen from the emulator) | Emulator against the local API (`just dev`) |
-| `preview` | `https://api.abito.dev` | Installing on a personal phone (`just android-install-preview`). Debuggable, debug-signed, app ID `com.example.abito.preview`, so it installs alongside other variants. |
+| `preview` | `https://api.abito.dev` | Installing on a personal phone (`just android-install-preview`). Debuggable, debug-signed, app ID `com.example.abito.preview`, so it installs alongside other variants. Launcher name "Abito Preview" (`app/src/preview/res/values/strings.xml`). |
 | `release` | `https://api.abito.dev` | Store releases (no signing configured yet) |
 
 - Override the debug URL with `abito.apiBaseUrl=...` in `local.properties` (e.g.

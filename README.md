@@ -21,6 +21,7 @@ Commands are run with [`just`](https://github.com/casey/just) from the repo root
 | `just openapi` | Re-export `api/openapi.json` from the Nest app |
 | `just android-build` | Build a debug APK |
 | `just android-test` | Run Android unit tests |
+| `just android-install-preview` | Install the preview build (production API) on a connected phone |
 
 ## Local setup
 

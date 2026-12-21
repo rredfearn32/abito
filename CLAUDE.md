@@ -13,7 +13,7 @@ Each project has its own agent instructions, which take priority within that fol
 - `just dev`: Postgres + API in watch mode
 - `just api <script>`: any npm script in `api/`, e.g. `just api test`
 - `just openapi`: re-export `api/openapi.json`
-- `just android-build`, `just android-test`
+- `just android-build`, `just android-test`, `just android-install-preview`
 
 ## API contract
 `api/openapi.json` is the contract between the API and the clients. Whenever controllers or DTOs change, regenerate it with `just openapi` and commit it alongside the change.
