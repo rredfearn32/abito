@@ -7,7 +7,7 @@ export class CreateGoalRequestDto {
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({ enum: GoalType })
+  @ApiProperty({ enum: GoalType, enumName: 'GoalType' })
   @IsEnum(GoalType)
   type: GoalType;
 }

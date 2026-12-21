@@ -9,9 +9,9 @@ export class GetAllGoalsResponseDto {
   @ApiProperty()
   title: string;
 
-  @ApiProperty()
+  @ApiProperty({ enum: GoalType, enumName: 'GoalType' })
   type: GoalType;
 
-  @ApiProperty({ type: Object, nullable: true })
+  @ApiProperty({ type: Streak, nullable: true })
   activeStreak: Streak | null;
 }

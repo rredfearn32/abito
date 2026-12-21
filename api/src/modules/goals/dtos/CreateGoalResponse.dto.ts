@@ -8,6 +8,6 @@ export class CreateGoalResponseDto {
   @ApiProperty()
   title: string;
 
-  @ApiProperty({ enum: GoalType })
+  @ApiProperty({ enum: GoalType, enumName: 'GoalType' })
   type: GoalType;
 }

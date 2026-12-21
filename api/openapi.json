@@ -3,7 +3,7 @@
   "paths": {
     "/auth/register": {
       "post": {
-        "operationId": "AuthController_register",
+        "operationId": "register",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -38,7 +38,7 @@
     },
     "/auth/login": {
       "post": {
-        "operationId": "AuthController_login",
+        "operationId": "login",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -76,7 +76,7 @@
     },
     "/auth/refresh": {
       "post": {
-        "operationId": "AuthController_refresh",
+        "operationId": "refresh",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -111,7 +111,7 @@
     },
     "/users/profile": {
       "get": {
-        "operationId": "UsersController_getProfile",
+        "operationId": "getProfile",
         "parameters": [],
         "responses": {
           "200": {
@@ -139,7 +139,7 @@
         ]
       },
       "patch": {
-        "operationId": "UsersController_updateProfile",
+        "operationId": "updateProfile",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -182,7 +182,7 @@
     },
     "/users/account": {
       "delete": {
-        "operationId": "UsersController_deleteAccount",
+        "operationId": "deleteAccount",
         "parameters": [],
         "responses": {
           "200": {
@@ -205,7 +205,7 @@
     },
     "/goals": {
       "get": {
-        "operationId": "GoalsController_getAllGoalsForUser",
+        "operationId": "getAllGoalsForUser",
         "parameters": [],
         "responses": {
           "200": {
@@ -236,7 +236,7 @@
         ]
       },
       "post": {
-        "operationId": "GoalsController_createGoal",
+        "operationId": "createGoal",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -276,7 +276,7 @@
     },
     "/goals/{goalId}": {
       "get": {
-        "operationId": "GoalsController_getGoalById",
+        "operationId": "getGoalById",
         "parameters": [
           {
             "name": "goalId",
@@ -320,7 +320,7 @@
         ]
       },
       "delete": {
-        "operationId": "GoalsController_deleteGoal",
+        "operationId": "deleteGoal",
         "parameters": [
           {
             "name": "goalId",
@@ -364,7 +364,7 @@
         ]
       },
       "patch": {
-        "operationId": "GoalsController_updateGoal",
+        "operationId": "updateGoal",
         "parameters": [
           {
             "name": "goalId",
@@ -420,7 +420,7 @@
     },
     "/goals/{goalId}/streaks": {
       "post": {
-        "operationId": "GoalsController_createStreak",
+        "operationId": "createStreak",
         "parameters": [
           {
             "name": "goalId",
@@ -466,7 +466,7 @@
     },
     "/goals/{goalId}/streaks/{streakId}": {
       "patch": {
-        "operationId": "GoalsController_updateStreak",
+        "operationId": "updateStreak",
         "parameters": [
           {
             "name": "goalId",
@@ -489,7 +489,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Updated streak"
+            "description": "Updated streak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Streak"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid ID format, or streak cannot be updated (not in progress / wrong type)"
@@ -512,7 +519,7 @@
         ]
       },
       "delete": {
-        "operationId": "GoalsController_endStreak",
+        "operationId": "endStreak",
         "parameters": [
           {
             "name": "goalId",
@@ -535,7 +542,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Ended streak"
+            "description": "Ended streak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Streak"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid ID format, or streak cannot be ended (not in progress / wrong type)"
@@ -560,7 +574,7 @@
     },
     "/cron/expire-start-streaks": {
       "get": {
-        "operationId": "CronController_expireStreaks",
+        "operationId": "expireStreaks",
         "parameters": [],
         "responses": {
           "200": {
@@ -694,28 +708,11 @@
           "password"
         ]
       },
-      "GetAllGoalsResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "activeStreak": {
-            "type": "object",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "type",
-          "activeStreak"
+      "GoalType": {
+        "type": "string",
+        "enum": [
+          "START",
+          "STOP"
         ]
       },
       "Streak": {
@@ -747,6 +744,39 @@
           "goalId"
         ]
       },
+      "GetAllGoalsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              }
+            ]
+          },
+          "activeStreak": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Streak"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "activeStreak"
+        ]
+      },
       "GoalResponseDto": {
         "type": "object",
         "properties": {
@@ -757,7 +787,11 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              }
+            ]
           },
           "activeStreak": {
             "nullable": true,
@@ -790,10 +824,10 @@
             "type": "string"
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "START",
-              "STOP"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              }
             ]
           }
         },
@@ -812,10 +846,10 @@
             "type": "string"
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "START",
-              "STOP"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              }
             ]
           }
         },
@@ -835,7 +869,11 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              }
+            ]
           }
         },
         "required": [
