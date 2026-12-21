@@ -727,7 +727,8 @@
           },
           "updatedAt": {
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "inProgress": {
             "type": "boolean"
@@ -903,7 +904,8 @@
             "type": "string"
           },
           "updatedAt": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "inProgress": {
             "type": "boolean"

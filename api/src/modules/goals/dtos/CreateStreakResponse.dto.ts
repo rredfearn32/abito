@@ -7,8 +7,8 @@ export class CreateStreakResponseDto {
   @ApiProperty()
   createdAt: string;
 
-  @ApiProperty()
-  updatedAt: string;
+  @ApiProperty({ type: String, nullable: true })
+  updatedAt: string | null;
 
   @ApiProperty()
   inProgress: boolean;

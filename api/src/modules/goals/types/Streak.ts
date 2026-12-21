@@ -7,8 +7,8 @@ export class Streak {
   @ApiProperty()
   createdAt: Date;
 
-  @ApiProperty()
-  updatedAt: Date;
+  @ApiProperty({ type: Date, nullable: true })
+  updatedAt: Date | null;
 
   @ApiProperty()
   inProgress: boolean;
