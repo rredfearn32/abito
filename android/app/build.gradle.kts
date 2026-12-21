@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,6 +8,16 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.openapi.generator)
 }
+
+// API base URL for debug builds (emulator). Defaults to the host machine's localhost as seen
+// from the emulator; override with `abito.apiBaseUrl=...` in local.properties (not in CI).
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val debugApiBaseUrl: String =
+    localProperties.getProperty("abito.apiBaseUrl") ?: "http://10.0.2.2:3000"
+val productionApiBaseUrl = "https://api.abito.dev"
 
 android {
     namespace = "com.example.abito"
@@ -22,7 +34,19 @@ android {
     }
 
     buildTypes {
+        // Emulator + local API (`just dev`).
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
+        }
+        // Debug-style build for installing on a personal phone; talks to production.
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            buildConfigField("String", "API_BASE_URL", "\"$productionApiBaseUrl\"")
+        }
         release {
+            buildConfigField("String", "API_BASE_URL", "\"$productionApiBaseUrl\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -39,6 +63,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     sourceSets {
         getByName("main") {

@@ -66,6 +66,23 @@ not committed and must not be edited.
 ./gradlew clean                  # Clean build outputs
 ```
 
+## Build types
+
+`API_BASE_URL` is a `BuildConfig` field set per build type in `app/build.gradle.kts`:
+
+| Build type | API | Use |
+|---|---|---|
+| `debug` | `http://10.0.2.2:3000` (the host machine's localhost, as seen from the emulator) | Emulator against the local API (`just dev`) |
+| `preview` | `https://api.abito.dev` | Installing on a personal phone (`just android-install-preview`). Debuggable, debug-signed, app ID `com.example.abito.preview`, so it installs alongside other variants. |
+| `release` | `https://api.abito.dev` | Store releases (no signing configured yet) |
+
+- Override the debug URL with `abito.apiBaseUrl=...` in `local.properties` (e.g.
+  `http://localhost:3000` for a phone using `adb reverse tcp:3000 tcp:3000`).
+- Plain `http://` is allowed only in `debug`, and only to `10.0.2.2` and `localhost`
+  (`app/src/debug/res/xml/network_security_config.xml`). To use another host over http (e.g. a LAN
+  IP), add it there.
+- The `preview` build uses real production data.
+
 ## Architecture
 
 Clean Architecture with three layers. Dependencies flow inward — `presentation` depends on `domain`,
@@ -119,8 +136,8 @@ All modules are `SingletonComponent`-scoped.
 
 - `NetworkModule` — Builds `OkHttpClient` (with `AuthInterceptor` + `TokenAuthenticator`) and
   `Retrofit`, and provides the generated `AuthApi` and `GoalsApi` via `retrofit.create(...)`. The
-  generator's own `ApiClient` is not generated or used. Base URL: `https://api.abito.dev`.
-  This is the only place outside `data/` allowed to reference generated types.
+  generator's own `ApiClient` is not generated or used. Base URL: `BuildConfig.API_BASE_URL` (see
+  Build types). This is the only place outside `data/` allowed to reference generated types.
 - `RepositoryModule` — `@Binds` `AbitoRepositoryImpl` → `AbitoRepository`.
 - `AuthModule` — Provides `TokenRepository` binding and `LoginUseCase`.
 
