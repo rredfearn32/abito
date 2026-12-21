@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Preview builds only: overrides app_name so the launcher shows them apart from debug. -->
+<resources>
+    <string name="app_name">Abito Preview</string>
+</resources>

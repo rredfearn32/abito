@@ -18,3 +18,7 @@ android-build:
 
 android-test:
     cd android && ./gradlew test
+
+# Install the preview build (production API) on a connected phone
+android-install-preview:
+    cd android && ./gradlew installPreview
