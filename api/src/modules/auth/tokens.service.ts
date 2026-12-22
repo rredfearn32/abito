@@ -63,7 +63,13 @@ export class TokensService {
     };
   }
 
-  async revoke(token: string) {
-    return this.refreshTokensRepositoryClient.revoke(token);
+  async revoke(refreshToken: string): Promise<void> {
+    const tokenDoc =
+      await this.refreshTokensRepositoryClient.find(refreshToken);
+
+    // Unknown or already revoked: there is no active session left to end
+    if (!tokenDoc || tokenDoc.revokedAt) return;
+
+    await this.refreshTokensRepositoryClient.revoke(refreshToken);
   }
 }

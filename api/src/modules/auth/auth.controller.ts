@@ -6,12 +6,14 @@ import {
   ApiCreatedResponse,
   ApiBadRequestResponse,
   ApiUnauthorizedResponse,
+  ApiNoContentResponse,
 } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import LoginRequestDto from './dtos/LoginRequest.dto';
 import RegisterRequestDto from './dtos/RegisterRequest.dto';
 import AuthResponseDto from './dtos/AuthResponse.dto';
 import RefreshRequestDto from './dtos/RefreshRequest.dto';
+import LogoutRequestDto from './dtos/LogoutRequest.dto';
 import { TokensService } from './tokens.service';
 
 @ApiTags('Auth')
@@ -48,5 +50,14 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'Invalid or expired refresh token' })
   async refresh(@Body() refreshRequest: RefreshRequestDto): Promise<any> {
     return this.tokensService.refresh(refreshRequest.refreshToken);
+  }
+
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('logout')
+  @ApiOperation({ summary: 'Log out by revoking the refresh token' })
+  @ApiNoContentResponse({ description: 'Logged out' })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  async logout(@Body() logoutRequest: LogoutRequestDto): Promise<void> {
+    await this.tokensService.revoke(logoutRequest.refreshToken);
   }
 }

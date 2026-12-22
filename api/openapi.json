@@ -109,6 +109,34 @@
         ]
       }
     },
+    "/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Logged out"
+          },
+          "400": {
+            "description": "Invalid request body"
+          }
+        },
+        "summary": "Log out by revoking the refresh token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/users/profile": {
       "get": {
         "operationId": "getProfile",
@@ -664,6 +692,17 @@
         ]
       },
       "RefreshRequestDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "LogoutRequestDto": {
         "type": "object",
         "properties": {
           "refreshToken": {
